@@ -1,0 +1,204 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- ENUM ----------
+enum Role {
+  ADMIN
+  PENGUSUL
+  KEPALA_LAB
+}
+
+enum StatusPeriode {
+  BUKA
+  TUTUP
+}
+
+enum Atribut {
+  BENEFIT
+  COST
+}
+
+enum SumberNilai {
+  PILIHAN
+  BIAYA
+  PENGGUNA
+}
+
+enum JenisBarang {
+  ALAT
+  BAHAN
+}
+
+enum StatusAlternatif {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+}
+
+// ---------- TABEL ----------
+model User {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  aktif        Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  alternatifDiajukan     Alternatif[]  @relation("Pengusul")
+  alternatifDiverifikasi Alternatif[]  @relation("Verifikator")
+  penilaianDibuat        Penilaian[]   @relation("Penilai")
+  eksekusiSaw            EksekusiSaw[]
+
+  @@map("users")
+}
+
+model Periode {
+  id             Int           @id @default(autoincrement())
+  nama           String        @unique
+  tanggalMulai   DateTime      @map("tanggal_mulai") @db.Date
+  tanggalSelesai DateTime      @map("tanggal_selesai") @db.Date
+  status         StatusPeriode @default(BUKA)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  alternatif  Alternatif[]
+  eksekusiSaw EksekusiSaw[]
+
+  @@map("periode")
+}
+
+model Kriteria {
+  id          Int         @id @default(autoincrement())
+  kode        String      @unique
+  nama        String
+  atribut     Atribut
+  bobot       Decimal     @db.Decimal(5, 4)
+  sumberNilai SumberNilai @map("sumber_nilai")
+  urutan      Int
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  subkriteria Subkriteria[]
+  penilaian   Penilaian[]
+
+  @@map("kriteria")
+}
+
+model Subkriteria {
+  id         Int      @id @default(autoincrement())
+  kriteriaId Int      @map("kriteria_id")
+  label      String
+  skor       Int
+  batasMin   Decimal? @map("batas_min") @db.Decimal(15, 2)
+  batasMax   Decimal? @map("batas_max") @db.Decimal(15, 2)
+  keterangan String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  kriteria  Kriteria    @relation(fields: [kriteriaId], references: [id], onDelete: Restrict)
+  penilaian Penilaian[]
+
+  @@unique([kriteriaId, skor])
+  @@map("subkriteria")
+}
+
+model Alternatif {
+  id               Int              @id @default(autoincrement())
+  periodeId        Int              @map("periode_id")
+  pengusulId       Int              @map("pengusul_id")
+  namaBarang       String           @map("nama_barang")
+  jenis            JenisBarang
+  spesifikasi      String?          @db.Text
+  jumlah           Int
+  satuan           String
+  hargaSatuan      Decimal          @map("harga_satuan") @db.Decimal(15, 2)
+  jumlahPengguna   Int              @map("jumlah_pengguna")
+  alasan           String           @db.Text
+  status           StatusAlternatif @default(MENUNGGU)
+  verifikatorId    Int?             @map("verifikator_id")
+  diverifikasiPada DateTime?        @map("diverifikasi_pada")
+  catatanVerifikasi String?         @map("catatan_verifikasi") @db.Text
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  periode     Periode     @relation(fields: [periodeId], references: [id], onDelete: Restrict)
+  pengusul    User        @relation("Pengusul", fields: [pengusulId], references: [id], onDelete: Restrict)
+  verifikator User?       @relation("Verifikator", fields: [verifikatorId], references: [id], onDelete: Restrict)
+  penilaian   Penilaian[]
+  hasilSaw    HasilSaw[]
+
+  @@index([periodeId, status])
+  @@map("alternatif")
+}
+
+model Penilaian {
+  id            Int      @id @default(autoincrement())
+  alternatifId  Int      @map("alternatif_id")
+  kriteriaId    Int      @map("kriteria_id")
+  subkriteriaId Int      @map("subkriteria_id")
+  dinilaiOleh   Int?     @map("dinilai_oleh")
+  catatan       String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  alternatif  Alternatif  @relation(fields: [alternatifId], references: [id], onDelete: Cascade)
+  kriteria    Kriteria    @relation(fields: [kriteriaId], references: [id], onDelete: Restrict)
+  subkriteria Subkriteria @relation(fields: [subkriteriaId], references: [id], onDelete: Restrict)
+  penilai     User?       @relation("Penilai", fields: [dinilaiOleh], references: [id], onDelete: Restrict)
+
+  @@unique([alternatifId, kriteriaId])
+  @@index([alternatifId])
+  @@map("penilaian")
+}
+
+model EksekusiSaw {
+  id                    Int      @id @default(autoincrement())
+  periodeId             Int      @map("periode_id")
+  dijalankanOleh        Int      @map("dijalankan_oleh")
+  dijalankanPada        DateTime @default(now()) @map("dijalankan_pada")
+  kriteriaSnapshot      Json     @map("kriteria_snapshot")
+  minMax                Json     @map("min_max")
+  alternatifDikecualikan Json    @map("alternatif_dikecualikan")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  periode   Periode    @relation(fields: [periodeId], references: [id], onDelete: Restrict)
+  pelaksana User       @relation(fields: [dijalankanOleh], references: [id], onDelete: Restrict)
+  hasil     HasilSaw[]
+
+  @@map("eksekusi_saw")
+}
+
+model HasilSaw {
+  id           Int      @id @default(autoincrement())
+  eksekusiId   Int      @map("eksekusi_id")
+  alternatifId Int      @map("alternatif_id")
+  namaBarang   String   @map("nama_barang")
+  skor         Json
+  normalisasi  Json
+  kontribusi   Json
+  nilaiV       Decimal  @map("nilai_v") @db.Decimal(6, 4)
+  peringkat    Int
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  eksekusi   EksekusiSaw @relation(fields: [eksekusiId], references: [id], onDelete: Cascade)
+  alternatif Alternatif  @relation(fields: [alternatifId], references: [id], onDelete: Restrict)
+
+  @@unique([eksekusiId, alternatifId])
+  @@index([eksekusiId, peringkat])
+  @@map("hasil_saw")
+}
