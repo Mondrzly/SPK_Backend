@@ -7,8 +7,8 @@ const PASSWORD_AWAL = "Password123";
 
 const userContoh = [
   { nama: "Admin Lab", email: "admin@lab.test", role: "ADMIN" },
-  { nama: "Dosen Pengusul", email: "pengusul@lab.test", role: "PENGUSUL" },
   { nama: "Kepala Lab", email: "kepala@lab.test", role: "KEPALA_LAB" },
+  { nama: "Kaprodi", email: "kaprodi@lab.test", role: "KAPRODI" },
 ] as const;
 
 async function main() {

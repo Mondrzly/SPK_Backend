@@ -15,8 +15,8 @@ datasource db {
 // ---------- ENUM ----------
 enum Role {
   ADMIN
-  PENGUSUL
   KEPALA_LAB
+  KAPRODI
 }
 
 enum StatusPeriode {

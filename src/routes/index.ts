@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { sendSuccess } from "../utils/response";
 import authRoutes from "./auth.route";
+import userRoutes from "./user.route";
+import periodeRoutes from "./periode.route";
 
 const router = Router();
 
@@ -9,5 +11,7 @@ router.get("/health", (_req, res) => {
 });
 
 router.use("/auth", authRoutes);
+router.use("/users", userRoutes);
+router.use("/periode", periodeRoutes);
 
 export default router;

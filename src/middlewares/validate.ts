@@ -3,7 +3,10 @@ import type { ZodType } from "zod";
 import { AppError, type ErrorDetail } from "../utils/error";
 
 function toDetails(issues: { path: PropertyKey[]; message: string }[]): ErrorDetail[] {
-  return issues.map((i) => ({ field: i.path.map(String).join("."), message: i.message }));
+  return issues.map((i) => ({
+    ...(i.path.length > 0 && { field: i.path.map(String).join(".") }),
+    message: i.message,
+  }));
 }
 
 // Validasi body. Hasil yang sudah bersih menggantikan req.body.
