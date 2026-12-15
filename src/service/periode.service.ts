@@ -13,7 +13,7 @@ type PeriodeDb = {
   updatedAt: Date;
 };
 
-// Kolom tanggal-saja dikirim sebagai "YYYY-MM-DD".
+// Kolom tanggal saja dikirim sebagai "YYYY-MM-DD".
 const tglKeString = (d: Date) => d.toISOString().slice(0, 10);
 const stringKeTgl = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
@@ -65,7 +65,7 @@ export async function ubah(id: number, input: UbahPeriodeInput) {
   const periode = await prisma.periode.update({
     where: { id },
     data: {
-      ...(input.nama !== undefined && { nama: input.nama }),
+      ...(input.nama !== undefined && { Snama: input.nama }),
       ...(input.tanggalMulai !== undefined && { tanggalMulai: stringKeTgl(input.tanggalMulai) }),
       ...(input.tanggalSelesai !== undefined && { tanggalSelesai: stringKeTgl(input.tanggalSelesai) }),
       ...(input.status !== undefined && { status: input.status }),
