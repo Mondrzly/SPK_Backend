@@ -2,6 +2,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma";
 import { seedKriteria } from "./kriteria.seed";
+import { seedSimulasi } from "./simulasi";
 
 // Password awal untuk akun contoh (hanya untuk pengembangan; ganti setelah login).
 const PASSWORD_AWAL = "Password123";
@@ -25,6 +26,7 @@ async function main() {
   console.log(`Seed user selesai: ${userContoh.length} user contoh (password awal: ${PASSWORD_AWAL})`);
 
   await seedKriteria();
+  await seedSimulasi();
 }
 
 main()
