@@ -22,6 +22,7 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
+    "pdfmake": "^0.3.16",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
@@ -30,6 +31,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
+    "@types/pdfmake": "^0.3.6",
     "@types/pg": "^8.23.1",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",

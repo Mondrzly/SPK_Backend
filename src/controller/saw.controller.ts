@@ -4,6 +4,10 @@ import { parseIdParam } from "../middlewares/validate";
 import { sendCreated, sendNoContent, sendSuccess } from "../utils/response";
 import type { DaftarEksekusiQuery } from "../schema/saw.schema";
 
+export async function sensitivitas(req: Request, res: Response) {
+  sendSuccess(res, await sawService.sensitivitas(parseIdParam(req.params.id)));
+}
+
 export async function hitung(req: Request, res: Response) {
   sendCreated(res, await sawService.hitung(req.body.periodeId, req.user!));
 }

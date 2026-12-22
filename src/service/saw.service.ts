@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { AppError } from "../utils/error";
 import { buildMeta, toSkipTake } from "../utils/pagination";
 import { hitungSaw, type KriteriaSaw } from "./saw.core";
+import { hitungSensitivitas } from "./sensitivitas.core";
 import type { DaftarEksekusiQuery } from "../schema/saw.schema";
 
 type Pengguna = { id: number };
@@ -184,4 +185,30 @@ export async function hapus(id: number) {
   const ada = await prisma.eksekusiSaw.findUnique({ where: { id }, select: { id: true } });
   if (!ada) throw AppError.notFound("Hasil perhitungan tidak ditemukan");
   await prisma.eksekusiSaw.delete({ where: { id } }); // hasil per alternatif ikut terhapus (CASCADE)
+}
+
+// Sensitivitas
+
+// Dihitung langsung di memori data dan hasilnya tidak disimpan di database
+export async function sensitivitas(id: number) {
+  const e = await prisma.eksekusiSaw.findUnique({
+    where: { id },
+    include: { hasil: { orderBy: [{ peringkat: "asc" }, { id: "asc" }] } },
+  });
+  if (!e) throw AppError.notFound("Hasil perhitungan tidak ditemukan");
+
+  const kriteria = e.kriteriaSnapshot as unknown as KriteriaSaw[];
+  const alternatif = e.hasil.map((h) => ({
+    alternatifId: h.alternatifId,
+    namaBarang: h.namaBarang,
+    skor: h.skor as unknown as Record<string, number>,
+  }));
+  const dasar = e.hasil.map((h) => ({
+    alternatifId: h.alternatifId,
+    namaBarang: h.namaBarang,
+    peringkat: h.peringkat,
+    nilaiV: nilai(h.nilaiV),
+  }));
+
+  return { eksekusiId: e.id, dasar, ...hitungSensitivitas(kriteria, alternatif, dasar) };
 }

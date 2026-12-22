@@ -11,6 +11,7 @@ router.post("/hitung", authorize("ADMIN", "KEPALA_LAB"), validateBody(hitungSawS
 router.get("/eksekusi", authorize("ADMIN", "KEPALA_LAB", "KAPRODI"), validateQuery(daftarEksekusiQuery), ctrl.daftar);
 router.get("/eksekusi/:id", authorize("ADMIN", "KEPALA_LAB", "KAPRODI"), ctrl.detail);
 router.get("/eksekusi/:id/ranking", authorize("ADMIN", "KEPALA_LAB", "KAPRODI"), ctrl.ranking);
+router.get("/eksekusi/:id/sensitivitas", authorize("ADMIN", "KEPALA_LAB", "KAPRODI"), ctrl.sensitivitas);
 router.delete("/eksekusi/:id", authorize("ADMIN"), ctrl.hapus);
 
 export default router;

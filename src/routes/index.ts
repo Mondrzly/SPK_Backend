@@ -6,6 +6,7 @@ import periodeRoutes from "./periode.route";
 import { kriteriaRouter, subkriteriaRouter } from "./kriteria.route";
 import alternatifRoutes from "./alternatif.route";
 import sawRoutes from "./saw.route";
+import laporanRoutes from "./laporan.route";
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use("/kriteria", kriteriaRouter);
 router.use("/subkriteria", subkriteriaRouter);
 router.use("/alternatif", alternatifRoutes);
 router.use("/saw", sawRoutes);
+router.use("/laporan", laporanRoutes);
 
 export default router;
