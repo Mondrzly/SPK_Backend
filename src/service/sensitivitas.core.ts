@@ -13,9 +13,20 @@ function skenarioBobot(kriteria: KriteriaSaw[], j: number, faktor: number): numb
   return w.map((x, i) => (i === j ? baru : sisaLama > 0 ? (x * sisaBaru) / sisaLama : 0));
 }
 
+// Penghitung peringkat yang dapat dipakai uji sensitivitas (hitung saw atau hitung topsis).
+export type Penghitung = (
+  kriteria: KriteriaSaw[],
+  alternatif: AlternatifSaw[],
+) => { hasil: { alternatifId: number; namaBarang: string; peringkat: number; nilaiV: number }[] };
+
 export type DasarPeringkat = { alternatifId: number; namaBarang: string; peringkat: number; nilaiV: number };
 
-export function hitungSensitivitas(kriteria: KriteriaSaw[], alternatif: AlternatifSaw[], dasar: DasarPeringkat[]) {
+export function hitungSensitivitas(
+  kriteria: KriteriaSaw[],
+  alternatif: AlternatifSaw[],
+  dasar: DasarPeringkat[],
+  hitung: Penghitung = hitungSaw,
+) {
   const peringkatDasar = new Map(dasar.map((d) => [d.alternatifId, d.peringkat]));
   const idSatuDasar = new Set(dasar.filter((d) => d.peringkat === 1).map((d) => d.alternatifId));
 
@@ -28,7 +39,7 @@ export function hitungSensitivitas(kriteria: KriteriaSaw[], alternatif: Alternat
 
   const skenario = daftar.map((s) => {
     const kr = kriteria.map((k, i) => ({ ...k, bobot: bulat12(s.bobot[i]) }));
-    const { hasil } = hitungSaw(kr, alternatif);
+    const { hasil } = hitung(kr, alternatif);
     const idSatu = new Set(hasil.filter((h) => h.peringkat === 1).map((h) => h.alternatifId));
     const peringkatSatuBerubah = idSatu.size !== idSatuDasar.size || [...idSatu].some((id) => !idSatuDasar.has(id));
     return {

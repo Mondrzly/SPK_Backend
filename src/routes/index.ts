@@ -21,6 +21,8 @@ router.use("/kriteria", kriteriaRouter);
 router.use("/subkriteria", subkriteriaRouter);
 router.use("/alternatif", alternatifRoutes);
 router.use("/saw", sawRoutes);
+router.use("/perhitungan", sawRoutes); 
 router.use("/laporan", laporanRoutes);
+
 
 export default router;

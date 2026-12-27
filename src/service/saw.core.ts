@@ -1,6 +1,8 @@
 import { Prisma } from "../../generated/prisma/client";
+import { urutkanDenganPeringkat } from "./peringkat";
 
-// Inti perhitungan SAW dengan memakai desimal
+// inti perhitungan saw
+// memakai Decimal agar bebas galat pembulatan desimal biner.
 const D = Prisma.Decimal;
 const BULAT = Prisma.Decimal.ROUND_HALF_UP;
 const empat = (x: Prisma.Decimal) => x.toDecimalPlaces(12).toDecimalPlaces(4, BULAT).toNumber();
@@ -40,20 +42,7 @@ export function hitungSaw(kriteria: KriteriaSaw[], alternatif: AlternatifSaw[]) 
     return { alternatifId: a.alternatifId, namaBarang: a.namaBarang, skor: a.skor, normalisasi, kontribusi, nilaiV: empat(total) };
   });
 
-  // Urutan: V terbesar; seri -> skor C1 lebih tinggi -> skor C4 lebih tinggi -> nama barang abjad.
-  const banding = (a: (typeof baris)[number], b: (typeof baris)[number]) =>
-    b.nilaiV - a.nilaiV ||
-    (b.skor["C1"] ?? 0) - (a.skor["C1"] ?? 0) ||
-    (b.skor["C4"] ?? 0) - (a.skor["C4"] ?? 0) ||
-    a.namaBarang.localeCompare(b.namaBarang, "id");
-
-  const urut = [...baris].sort(banding);
-  const hasil: BarisHasil[] = urut.map((b, i) => ({
-    ...b,
-    // Seri penuh (semua pembanding sama) diberi peringkat yang sama.
-    peringkat: i > 0 && banding(urut[i - 1], b) === 0 ? 0 : i + 1,
-  }));
-  for (let i = 1; i < hasil.length; i++) if (hasil[i].peringkat === 0) hasil[i].peringkat = hasil[i - 1].peringkat;
+  const hasil: BarisHasil[] = urutkanDenganPeringkat(baris);
 
   return { minMax, hasil };
 }
