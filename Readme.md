@@ -100,7 +100,6 @@ Role: **A** Admin, **L** Kepala Lab, **K** Kaprodi, **Semua** = semua yang sudah
 | GET | /laporan/eksekusi/:id/pdf?metode= | A, L, K | Unduh PDF |
 
 Awalan `/perhitungan/...` sama dengan `/saw/...` dan boleh dipakai.
-Isi permintaan dan respons tiap endpoint ada di [docs/05-perancangan-api.md](docs/05-perancangan-api.md).
 
 ## Alur pemakaian
 1. Login lalu `GET /auth/me`.
@@ -128,7 +127,6 @@ Kunci objek angka memakai kode kriteria (`C1`..`C6`). Tabel proses disarankan di
   window.open(url);
   ```
 - **Token kedaluwarsa** (8 jam) menghasilkan 401; arahkan pengguna login ulang.
-- Bentuk hasil perhitungan berubah sejak dukungan TOPSIS: `data.hasil` kini `data.saw.hasil`, `data.minMax` kini `data.saw.minMax`, `peringkatSatu` kini berisi `topsis` dan `saw` (rincian di docs/05, Keputusan 12).
 
 
 ## Struktur folder
