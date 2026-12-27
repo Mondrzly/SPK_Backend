@@ -12,7 +12,7 @@ Kriteria, bobot, dan skala subkriteria mengacu pada Rianto dkk. (Sistematis, Vol
 - Uji sensitivitas bobot (13 skenario) dan laporan PDF per metode
 
 ## Teknologi
-Node.js, Express 5, TypeScript, PostgreSQL, Prisma 7, JWT, Zod, pdfmake, Vitest.
+Node.js, Express 5, TypeScript, PostgreSQL, Prisma 7, JWT, Zod, pdfmake.
 
 ## Prasyarat (harus ada)
 Node.js (LTS), Git, PostgreSQL.
